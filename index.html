@@ -214,7 +214,9 @@ var now0 = new Date(); S.y = now0.getFullYear(); S.m = now0.getMonth() + 1;
 function rpc(fn, args) {
   var h = { 'Content-Type': 'application/json', apikey: CFG.SUPABASE_ANON_KEY };
   if (/^eyJ/.test(CFG.SUPABASE_ANON_KEY || '')) h.Authorization = 'Bearer ' + CFG.SUPABASE_ANON_KEY;
-  return fetch(CFG.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers: h, body: JSON.stringify(args) })
+  var base = CFG.SUPABASE_URL.trim();
+  try { base = new URL(base).origin; } catch (e) { base = base.replace(/\/+$/, ''); } // bỏ phần đuôi như /rest/v1/
+  return fetch(base + '/rest/v1/rpc/' + fn, { method: 'POST', headers: h, body: JSON.stringify(args) })
     .then(function (r) { return r.text().then(function (t) {
       var j; try { j = JSON.parse(t); } catch (e) { j = t; }
       if (!r.ok) { var er = new Error((j && j.message) || String(t)); er.status = r.status; throw er; }
